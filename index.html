@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmetic &amp; Liquid Manufacturing Engineering Calculators | Open Source</title>
+  <meta name="description" content="Free open-source engineering calculators for cosmetic, personal care, and liquid packaging plants: filling line labor payback calculator and batch overfill giveaway calculator." />
+  <style>
+    :root {
+      --navy: #102f46;
+      --navy-light: #1a4768;
+      --red: #d94343;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #dce3ea;
+      --text: #1f2933;
+      --muted: #52606d;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 32px 20px 28px;
+      border-bottom: 4px solid var(--red);
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    header p {
+      margin: 0;
+      color: #d6e2ec;
+      font-size: 0.98rem;
+      max-width: 760px;
+    }
+    main {
+      padding: 24px 20px 48px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 2px 6px rgba(16, 47, 70, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      color: var(--navy);
+    }
+    .sub {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .field label span {
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fbfcfd;
+    }
+    .field input:focus {
+      outline: 2px solid rgba(16, 47, 70, 0.2);
+      border-color: var(--navy);
+      background: #fff;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .metric.highlight {
+      border-left-color: var(--red);
+      background: #fff8f8;
+    }
+    .metric.good {
+      border-left-color: var(--ok);
+      background: #f4fbf6;
+    }
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .metric-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+    .metric.highlight .metric-val { color: var(--red); }
+    .metric.good .metric-val { color: var(--ok); }
+    .metric-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .formula-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .resources-bar {
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+    .resources-bar h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+    .resources-bar ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+    .resources-bar li { margin-bottom: 6px; }
+    .resources-bar a {
+      color: var(--navy-light);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .resources-bar a:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      padding: 16px 20px 32px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Cosmetic &amp; Liquid Manufacturing Engineering Calculators</h1>
+      <p>Open-source, browser-based process tools for plant managers, packaging engineers, and founders evaluating filling line automation and overfill giveaway loss. Runs 100% locally in your browser with zero tracking.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="payback" type="button">1. Filling Line Labor Payback Calculator</button>
+      <button class="tab-btn" data-tab="overfill" type="button">2. Batch Output &amp; Overfill Giveaway Calculator</button>
+    </div>
+
+    <!-- Calculator 1: Labor Payback -->
+    <section id="panel-payback" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>Line Inputs</h2>
+          <p class="sub">Compare current manual or semi-automatic labor against a proposed filling, capping, and labeling line.</p>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="pb-daily">Daily Output <span>(bottles/day)</span></label>
+              <input id="pb-daily" type="number" min="100" step="100" value="8000" />
+            </div>
+            <div class="field">
+              <label for="pb-days">Working Days <span>(days/year)</span></label>
+              <input id="pb-days" type="number" min="1" max="365" value="250" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="pb-hours">Shift Length <span>(hours/day)</span></label>
+              <input id="pb-hours" type="number" min="1" max="24" step="0.5" value="8" />
+            </div>
+            <div class="field">
+              <label for="pb-wage">Fully Loaded Wage <span>(USD/hr)</span></label>
+              <input id="pb-wage" type="number" min="1" step="0.5" value="16" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="pb-op-now">Current Operators <span>(headcount)</span></label>
+              <input id="pb-op-now" type="number" min="1" step="1" value="6" />
+            </div>
+            <div class="field">
+              <label for="pb-op-new">Automated Operators <span>(headcount)</span></label>
+              <input id="pb-op-new" type="number" min="0" step="1" value="2" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pb-capex">Estimated Line Investment (Landed &amp; Installed) <span>(USD)</span></label>
+            <input id="pb-capex" type="number" min="0" step="1000" value="65000" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Payback Summary</h2>
+          <p class="sub">Direct labor comparison only (excludes space, changeover, and giveaway improvements).</p>
+
+          <div class="metric good">
+            <div class="metric-label">Annual Direct Labor Savings</div>
+            <div class="metric-val" id="pb-annual-save">$0</div>
+            <div class="metric-note" id="pb-annual-detail">0 operators reallocated</div>
+          </div>
+
+          <div class="metric highlight">
+            <div class="metric-label">Estimated Simple Payback</div>
+            <div class="metric-val" id="pb-months">0 months</div>
+            <div class="metric-note" id="pb-years">0.00 years</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">3-Year Net Labor Benefit</div>
+            <div class="metric-val" id="pb-3yr">$0</div>
+            <div class="metric-note">3 years of direct labor savings minus equipment investment</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Labor Cost per 1,000 Bottles</div>
+            <div class="metric-val" id="pb-per-1k">$0.00 -> $0.00</div>
+            <div class="metric-note" id="pb-annual-vol">Annual volume: 0 bottles</div>
+          </div>
+
+          <div class="formula-box">
+            <strong>Formula:</strong> Annual Savings = (Current Operators - Automated Operators) x Shift Hours x Working Days x Hourly Wage. Simple Payback (Months) = (Investment / Annual Savings) x 12.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator 2: Batch Output & Overfill Giveaway -->
+    <section id="panel-overfill" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Batch &amp; Filling Accuracy Inputs</h2>
+          <p class="sub">Quantify how much bulk cosmetic cream, lotion, or serum is lost to overfill giveaway when filling tolerance is wide.</p>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="of-batch">Batch Size <span>(kg per batch)</span></label>
+              <input id="of-batch" type="number" min="1" step="10" value="500" />
+            </div>
+            <div class="field">
+              <label for="of-batches-mo">Batches per Month <span>(count)</span></label>
+              <input id="of-batches-mo" type="number" min="1" step="1" value="20" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="of-fill">Label Net Weight <span>(g per unit)</span></label>
+              <input id="of-fill" type="number" min="1" step="5" value="100" />
+            </div>
+            <div class="field">
+              <label for="of-cost">Bulk Formula Cost <span>(USD/kg)</span></label>
+              <input id="of-cost" type="number" min="0.5" step="0.5" value="18" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="of-cur-pct">Current Overfill Margin <span>(%)</span></label>
+              <input id="of-cur-pct" type="number" min="0" max="20" step="0.1" value="3.0" />
+            </div>
+            <div class="field">
+              <label for="of-tgt-pct">Target Precision Margin <span>(%)</span></label>
+              <input id="of-tgt-pct" type="number" min="0" max="20" step="0.1" value="0.5" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="of-holdup">Tank &amp; Line Hold-Up Loss <span>(kg per batch)</span></label>
+            <input id="of-holdup" type="number" min="0" step="0.5" value="5" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Yield &amp; Giveaway Impact</h2>
+          <p class="sub">Shows sellable units per batch and annual bulk product saved by tightening fill accuracy.</p>
+
+          <div class="metric">
+            <div class="metric-label">Sellable Units per Batch</div>
+            <div class="metric-val" id="of-units">0 -> 0 units</div>
+            <div class="metric-note" id="of-units-gain">+0 extra units recovered per batch</div>
+          </div>
+
+          <div class="metric highlight">
+            <div class="metric-label">Current Annual Overfill Giveaway Cost</div>
+            <div class="metric-val" id="of-cur-loss">$0 / yr</div>
+            <div class="metric-note" id="of-cur-kg">0 kg/year given away free</div>
+          </div>
+
+          <div class="metric good">
+            <div class="metric-label">Annual Formula Savings at Target Accuracy</div>
+            <div class="metric-val" id="of-save-yr">$0 / yr</div>
+            <div class="metric-note" id="of-save-mo">$0 / month recovered</div>
+          </div>
+
+          <div class="formula-box">
+            <strong>Formula:</strong> Usable Bulk = Batch Size - Hold-Up Loss. Units per Batch = floor((Usable Bulk x 1,000) / (Net Weight x (1 + Overfill% / 100))). Giveaway Cost = Extra Grams per Unit x Units x Batches/Year x (Bulk Cost / 1,000).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="resources-bar">
+      <h3>Related Engineering Guides &amp; Downloadable Templates</h3>
+      <ul>
+        <li><a href="https://striversmachinery.com/resources/" target="_blank" rel="noopener">Free Equipment URS Templates, FAT Checklists &amp; Engineering Downloads</a> (StriversMachinery Resource Vault)</li>
+        <li><a href="https://striversmachinery.com/knowledge-center/machine-technology-guides/filling-accuracy-testing-methods/" target="_blank" rel="noopener">Filling Accuracy Testing Methods for Liquid &amp; Cream Packaging Lines</a></li>
+        <li><a href="https://striversmachinery.com/knowledge-center/buying-guides/user-requirement-specification-for-process-equipment/" target="_blank" rel="noopener">How to Write a User Requirement Specification (URS) for Process Equipment</a></li>
+        <li><a href="https://striversmachinery.com/machines/filling-machines/" target="_blank" rel="noopener">Liquid, Cream &amp; Paste Filling Machine Configurations</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    MIT License | Maintained by <a href="https://striversmachinery.com/" target="_blank" rel="noopener">StriversMachinery</a> (Guangzhou, China) | <a href="https://striversmachinery.com/factory-testing/" target="_blank" rel="noopener">Factory Testing &amp; FAT Process</a>
+  </footer>
+
+  <script>
+    const fmtUSD = (n) => "$" + Math.round(n).toLocaleString("en-US");
+    const fmtUSD2 = (n) => "$" + n.toFixed(2);
+    const num = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function calcPayback() {
+      const daily = num("pb-daily");
+      const days = num("pb-days");
+      const hours = num("pb-hours");
+      const wage = num("pb-wage");
+      const opNow = num("pb-op-now");
+      const opNew = num("pb-op-new");
+      const capex = num("pb-capex");
+
+      const annualVol = daily * days;
+      const annualLaborNow = opNow * hours * days * wage;
+      const annualLaborNew = opNew * hours * days * wage;
+      const annualSave = Math.max(0, annualLaborNow - annualLaborNew);
+      const savedOps = Math.max(0, opNow - opNew);
+
+      document.getElementById("pb-annual-save").textContent = fmtUSD(annualSave);
+      document.getElementById("pb-annual-detail").textContent =
+        savedOps + " operator(s) reallocated (" + fmtUSD(annualLaborNow) + " -> " + fmtUSD(annualLaborNew) + "/yr)";
+
+      if (annualSave > 0 && capex > 0) {
+        const months = (capex / annualSave) * 12;
+        document.getElementById("pb-months").textContent = months.toFixed(1) + " months";
+        document.getElementById("pb-years").textContent = (months / 12).toFixed(2) + " years";
+      } else {
+        document.getElementById("pb-months").textContent = "N/A";
+        document.getElementById("pb-years").textContent = "Adjust operator savings or investment";
+      }
+
+      const net3yr = annualSave * 3 - capex;
+      document.getElementById("pb-3yr").textContent = (net3yr >= 0 ? "+" : "-") + fmtUSD(Math.abs(net3yr));
+
+      const costNow1k = annualVol > 0 ? (annualLaborNow / annualVol) * 1000 : 0;
+      const costNew1k = annualVol > 0 ? (annualLaborNew / annualVol) * 1000 : 0;
+      document.getElementById("pb-per-1k").textContent = fmtUSD2(costNow1k) + " -> " + fmtUSD2(costNew1k);
+      document.getElementById("pb-annual-vol").textContent = "Annual volume: " + Math.round(annualVol).toLocaleString("en-US") + " bottles";
+    }
+
+    function calcOverfill() {
+      const batchKg = num("of-batch");
+      const batchesMo = num("of-batches-mo");
+      const fillG = Math.max(0.1, num("of-fill"));
+      const costKg = num("of-cost");
+      const curPct = num("of-cur-pct");
+      const tgtPct = num("of-tgt-pct");
+      const holdupKg = num("of-holdup");
+
+      const usableG = Math.max(0, (batchKg - holdupKg) * 1000);
+      const curFillG = fillG * (1 + curPct / 100);
+      const tgtFillG = fillG * (1 + tgtPct / 100);
+
+      const curUnits = Math.floor(usableG / curFillG);
+      const tgtUnits = Math.floor(usableG / tgtFillG);
+      const extraUnits = tgtUnits - curUnits;
+
+      const curGiveawayKgYr = ((curFillG - fillG) * curUnits * batchesMo * 12) / 1000;
+      const tgtGiveawayKgYr = ((tgtFillG - fillG) * tgtUnits * batchesMo * 12) / 1000;
+      const curLossYr = curGiveawayKgYr * costKg;
+      const tgtLossYr = tgtGiveawayKgYr * costKg;
+      const saveYr = Math.max(0, curLossYr - tgtLossYr);
+
+      document.getElementById("of-units").textContent =
+        curUnits.toLocaleString("en-US") + " -> " + tgtUnits.toLocaleString("en-US") + " units";
+      document.getElementById("of-units-gain").textContent =
+        (extraUnits >= 0 ? "+" : "") + extraUnits.toLocaleString("en-US") + " units per batch at target accuracy";
+
+      document.getElementById("of-cur-loss").textContent = fmtUSD(curLossYr) + " / yr";
+      document.getElementById("of-cur-kg").textContent =
+        curGiveawayKgYr.toFixed(1) + " kg/year given away above label weight";
+
+      document.getElementById("of-save-yr").textContent = fmtUSD(saveYr) + " / yr";
+      document.getElementById("of-save-mo").textContent = fmtUSD(saveYr / 12) + " / month recovered";
+    }
+
+    document.querySelectorAll("#panel-payback input").forEach((el) => el.addEventListener("input", calcPayback));
+    document.querySelectorAll("#panel-overfill input").forEach((el) => el.addEventListener("input", calcOverfill));
+
+    calcPayback();
+    calcOverfill();
+  </script>
+</body>
+</html>
